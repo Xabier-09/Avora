@@ -8,10 +8,7 @@ const CALLBACK_URI: &str = "avora://auth/callback?code=phase1-test";
 fn android_main(app: winit::platform::android::activity::AndroidApp) {
     let deep_link = read_launch_uri(&app);
     let mut options = eframe::NativeOptions::default();
-    options.event_loop_builder = Some(Box::new(move |builder| {
-        use winit::platform::android::EventLoopBuilderExtAndroid;
-        builder.with_android_app(app);
-    }));
+    options.android_app = Some(app);
 
     if let Err(error) = eframe::run_native(
         APP_NAME,
