@@ -17,7 +17,7 @@ cargo apk build
 ```
 
 El APK de prueba se genera para dispositivos Android ARM64 en `target\debug\apk\avora-phase1.apk`.
-El APK publicado en GitHub es una compilación optimizada de prueba firmada con una clave de depuración; no debe distribuirse como versión de producción.
+El APK publicado en GitHub es una compilación optimizada de prueba firmada con una clave persistente; no debe distribuirse como versión de producción.
 
 ## Instalar desde GitHub
 
@@ -25,7 +25,7 @@ El APK publicado en GitHub es una compilación optimizada de prueba firmada con 
 2. Abre el APK descargado desde las notificaciones o desde la carpeta Descargas y confirma la instalación.
 3. Si Android lo solicita, permite temporalmente instalar aplicaciones desde el navegador o gestor de archivos que usaste para descargarlo.
 
-Las builds de GitHub Actions usan una clave temporal de depuración. Desinstala la build anterior antes de instalar una nueva.
+La release `v0.1.0-alpha.5` introduce una clave de firma persistente. Si instalaste una versión anterior, desinstálala una última vez antes de instalar esta build: las versiones anteriores se firmaron con claves temporales diferentes y Android no permite cambiar el certificado durante una actualización. A partir de `alpha.5`, las nuevas releases conservarán la misma firma y se podrán instalar como actualización.
 
 ## Prueba en un móvil
 
