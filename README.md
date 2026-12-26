@@ -19,6 +19,14 @@ cargo apk build
 El APK de prueba se genera para dispositivos Android ARM64 en `target\debug\apk\avora-phase1.apk`.
 El APK publicado en GitHub es una compilación optimizada de prueba firmada con una clave de depuración; no debe distribuirse como versión de producción.
 
+## Instalar desde GitHub
+
+1. Abre la [página de Releases](https://github.com/Xabier-09/Avora/releases) y descarga `avora-phase1.apk` del release más reciente.
+2. Abre el APK descargado desde las notificaciones o desde la carpeta Descargas y confirma la instalación.
+3. Si Android lo solicita, permite temporalmente instalar aplicaciones desde el navegador o gestor de archivos que usaste para descargarlo.
+
+Las builds de GitHub Actions usan una clave temporal de depuración. Desinstala la build anterior antes de instalar una nueva.
+
 ## Prueba en un móvil
 
 1. Instala el APK y abre **AVORA**.
