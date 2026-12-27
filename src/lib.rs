@@ -4,7 +4,7 @@ const APP_NAME: &str = "AVORA";
 const CALLBACK_URI: &str = "avora://auth/callback?code=phase2-test";
 
 #[cfg(target_os = "android")]
-#[unsafe(no_mangle)]
+#[no_mangle]
 fn android_main(app: winit::platform::android::activity::AndroidApp) {
     let deep_link = read_launch_uri(&app);
     let mut options = eframe::NativeOptions::default();
