@@ -238,11 +238,12 @@ pub fn render_completion_sheet(
     let mut submit = false;
     let mut cancel = false;
 
+    let visual = state.visual.clone();
     let backdrop_closed = show_bottom_sheet(
         ctx,
         "complete_experience",
         "Cerrar experiencia",
-        &state.visual,
+        &visual,
         |ui| {
             let Some(draft) = state.completion_draft.as_mut() else {
                 return;

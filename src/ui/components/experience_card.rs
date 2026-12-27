@@ -189,7 +189,7 @@ pub fn experience_list_card(
 
     let interact = ui.interact(
         resp.rect,
-        ui.id().with(("exp_card", exp.id.as_str())),
+        ui.scope_id().with(("exp_card", exp.id.as_str())),
         Sense::click(),
     );
     if interact.clicked() {
@@ -271,7 +271,7 @@ pub fn journal_experience_row(
 
     let interact = ui.interact(
         resp.rect,
-        ui.id().with(("journal_row", exp.id.as_str())),
+        ui.scope_id().with(("journal_row", exp.id.as_str())),
         Sense::click(),
     );
     if interact.clicked() {

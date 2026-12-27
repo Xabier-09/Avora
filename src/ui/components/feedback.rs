@@ -17,13 +17,14 @@ pub fn search_field(ui: &mut Ui, query: &mut String, hint: &'static str) -> bool
                 let (icon_rect, _) = ui.allocate_exact_size(Vec2::splat(24.0), Sense::hover());
                 paint_icon(ui.painter(), icon_rect.center(), 18.0, IconKind::Search, colors::TEXT_SECONDARY);
 
+                let is_empty = query.is_empty();
                 let text_edit = egui::TextEdit::singleline(query)
                     .frame(Frame::NONE)
                     .hint_text(egui::RichText::new(hint).color(colors::TEXT_SECONDARY))
                     .text_color(colors::TEXT_PRIMARY)
                     .font(egui::FontId::proportional(15.0))
                     .desired_width((ui.available_width() - 56.0).max(80.0));
-                ui.add_sized([ui.available_width() - if query.is_empty() { 4.0 } else { 52.0 }, 40.0], text_edit);
+                ui.add_sized([ui.available_width() - if is_empty { 4.0 } else { 52.0 }, 40.0], text_edit);
 
                 if !query.is_empty() {
                     if icon_button(ui, IconKind::Close, "Borrar búsqueda", false, colors::TEXT_SECONDARY)

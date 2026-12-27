@@ -23,7 +23,7 @@ pub fn floating_bottom_bar(
         content_rect.bottom() - bottom_margin - dimens::BOTTOM_BAR_HEIGHT,
     );
 
-    let area_resp = egui::Area::new(egui::Id::new("avora_bottom_bar"))
+    let area_resp = egui::Area::new(egui::Id::unique("avora_bottom_bar"))
         .order(egui::Order::Foreground)
         .fixed_pos(bar_pos)
         .constrain(false)
@@ -111,7 +111,7 @@ pub fn floating_toast(ctx: &egui::Context, text: &str, is_success: bool, visual:
         content_rect.top() + crate::ui::theme::safe_top_inset() + 8.0,
     );
 
-    egui::Area::new(egui::Id::new("avora_toast"))
+    egui::Area::new(egui::Id::unique("avora_toast"))
         .order(egui::Order::Tooltip)
         .fixed_pos(pos)
         .interactable(false)

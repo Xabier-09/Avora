@@ -176,7 +176,7 @@ pub fn render(ui: &mut Ui, state: &AppState, now: f64, events: &mut Vec<AppEvent
                 .response;
 
             if ui
-                .interact(micro_resp.rect, ui.id().with("home_micro_cta"), Sense::click())
+                .interact(micro_resp.rect, ui.scope_id().with("home_micro_cta"), Sense::click())
                 .clicked()
             {
                 events.push(AppEvent::ExploreMicroadventures);

@@ -17,7 +17,7 @@ pub fn show_bottom_sheet(
     let content_rect = ctx.content_rect();
 
     // Capa de oscurecimiento detrás de la hoja inferior.
-    egui::Area::new(egui::Id::new((id_salt, "backdrop")))
+    egui::Area::new(egui::Id::unique((id_salt, "backdrop")))
         .order(egui::Order::Middle)
         .fixed_pos(content_rect.min)
         .show(ctx, |ui| {
@@ -31,7 +31,7 @@ pub fn show_bottom_sheet(
     let max_h = (content_rect.height() * 0.80).clamp(260.0, 640.0);
     let sheet_w = content_rect.width().min(540.0);
 
-    egui::Area::new(egui::Id::new((id_salt, "sheet")))
+    egui::Area::new(egui::Id::unique((id_salt, "sheet")))
         .order(egui::Order::Foreground)
         .anchor(egui::Align2::CENTER_BOTTOM, Vec2::ZERO)
         .show(ctx, |ui| {

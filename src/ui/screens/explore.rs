@@ -148,8 +148,9 @@ pub fn render_filters_sheet(
     let mut apply = false;
     let mut clear = false;
 
+    let visual = state.visual.clone();
     let backdrop_closed =
-        show_bottom_sheet(ctx, "explore_filters", "Filtros", &state.visual, |ui| {
+        show_bottom_sheet(ctx, "explore_filters", "Filtros", &visual, |ui| {
             // Duración
             ui.label(
                 egui::RichText::new("Duración")
