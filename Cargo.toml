@@ -1,6 +1,6 @@
 [package]
 name = "avora"
-version = "0.1.0-alpha.5"
+version = "0.2.0-alpha.1"
 edition = "2024"
 rust-version = "1.95"
 publish = false
@@ -18,7 +18,7 @@ winit = { version = "0.30.13", default-features = false, features = ["android-na
 
 [package.metadata.android]
 package = "com.avora.app"
-apk_name = "avora-phase1"
+apk_name = "avora-phase2"
 build_targets = ["aarch64-linux-android"]
 
 [package.metadata.android.sdk]
