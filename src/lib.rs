@@ -245,31 +245,21 @@ impl AvoraApp {
 
 impl eframe::App for AvoraApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        let ctx = ui.ctx();
-        let mut style = (*ctx.style()).clone();
-        style.visuals.dark_mode = true;
-        style.visuals.window_fill = egui::Color32::from_rgb(11, 16, 32);
-        style.visuals.panel_fill = egui::Color32::from_rgb(11, 16, 32);
-        style.visuals.extreme_bg_color = egui::Color32::from_rgb(21, 29, 48);
-        style.visuals.widgets.noninteractive.bg_fill = egui::Color32::from_rgb(21, 29, 48);
-        style.visuals.widgets.inactive.bg_fill = egui::Color32::from_rgb(32, 43, 67);
-        style.visuals.widgets.hovered.bg_fill = egui::Color32::from_rgb(45, 59, 92);
-        style.visuals.widgets.active.bg_fill = egui::Color32::from_rgb(139, 156, 255);
-        ctx.set_style(style);
-
-        egui::CentralPanel::default().show(ui, |ui| {
-            match self.screen {
-                Screen::Welcome => self.welcome_ui(ui),
-                Screen::OnboardingStep1 => self.onboarding_step1_ui(ui),
-                Screen::OnboardingStep2 => self.onboarding_step2_ui(ui),
-                Screen::Home => self.home_ui(ui),
-                Screen::Explore => self.explore_ui(ui),
-                Screen::Detail(id) => self.detail_ui(ui, id),
-                Screen::Active(id) => self.active_ui(ui, id),
-                Screen::Diary => self.diary_ui(ui),
-                Screen::Profile => self.profile_ui(ui),
-            }
-        });
+        egui::CentralPanel::default()
+            .frame(egui::Frame::new().fill(egui::Color32::from_rgb(11, 16, 32)))
+            .show(ui, |ui| {
+                match self.screen {
+                    Screen::Welcome => self.welcome_ui(ui),
+                    Screen::OnboardingStep1 => self.onboarding_step1_ui(ui),
+                    Screen::OnboardingStep2 => self.onboarding_step2_ui(ui),
+                    Screen::Home => self.home_ui(ui),
+                    Screen::Explore => self.explore_ui(ui),
+                    Screen::Detail(id) => self.detail_ui(ui, id),
+                    Screen::Active(id) => self.active_ui(ui, id),
+                    Screen::Diary => self.diary_ui(ui),
+                    Screen::Profile => self.profile_ui(ui),
+                }
+            });
 
         if matches!(self.screen, Screen::Home | Screen::Explore | Screen::Diary | Screen::Profile) {
             self.bottom_bar_ui(ui);
@@ -286,10 +276,10 @@ impl AvoraApp {
             ui.label(egui::RichText::new("Haz sitio a lo inesperado.").size(18.0).color(egui::Color32::from_rgb(182, 190, 208)));
             ui.add_space(30.0);
 
-            let frame = egui::Frame::none()
+            let frame = egui::Frame::new()
                 .fill(egui::Color32::from_rgb(21, 29, 48))
                 .stroke(egui::Stroke::new(1.0, egui::Color32::from_rgba_unmultiplied(255, 255, 255, 30)))
-                .rounding(16.0)
+                .rounding(egui::Rounding::same(16.0))
                 .inner_margin(20.0);
 
             frame.show(ui, |ui| {
@@ -364,7 +354,7 @@ impl AvoraApp {
             ui.label("Tiempo disponible:");
             ui.horizontal(|ui| {
                 for t in ["Corto (<30m)", "Medio (1h)", "Cualquiera"] {
-                    if ui.radio(&mut self.time_pref, t.to_string()).clicked() {}
+                    ui.selectable_value(&mut self.time_pref, t.to_string(), t);
                 }
             });
 
@@ -372,7 +362,7 @@ impl AvoraApp {
             ui.label("Presupuesto:");
             ui.horizontal(|ui| {
                 for b in ["Gratis", "Bajo", "Cualquiera"] {
-                    if ui.radio(&mut self.budget_pref, b.to_string()).clicked() {}
+                    ui.selectable_value(&mut self.budget_pref, b.to_string(), b);
                 }
             });
 
@@ -413,10 +403,10 @@ impl AvoraApp {
             ui.add_space(8.0);
 
             if let Some(exp) = self.experiences.first() {
-                let frame = egui::Frame::none()
+                let frame = egui::Frame::new()
                     .fill(egui::Color32::from_rgb(21, 29, 48))
                     .stroke(egui::Stroke::new(1.0, egui::Color32::from_rgba_unmultiplied(255, 255, 255, 20)))
-                    .rounding(16.0)
+                    .rounding(egui::Rounding::same(16.0))
                     .inner_margin(16.0);
 
                 frame.show(ui, |ui| {
@@ -449,9 +439,9 @@ impl AvoraApp {
         });
 
         if self.filters_open {
-            egui::Frame::none()
+            egui::Frame::new()
                 .fill(egui::Color32::from_rgb(21, 29, 48))
-                .rounding(12.0)
+                .rounding(egui::Rounding::same(12.0))
                 .inner_margin(12.0)
                 .show(ui, |ui| {
                     ui.label("Filtros rápidos:");
@@ -470,9 +460,9 @@ impl AvoraApp {
                 ui.label("No se encontraron experiencias.");
             } else {
                 for exp in filtered {
-                    let frame = egui::Frame::none()
+                    let frame = egui::Frame::new()
                         .fill(egui::Color32::from_rgb(21, 29, 48))
-                        .rounding(12.0)
+                        .rounding(egui::Rounding::same(12.0))
                         .inner_margin(12.0);
 
                     frame.show(ui, |ui| {
@@ -585,9 +575,9 @@ impl AvoraApp {
         ui.add_space(10.0);
 
         ui.horizontal(|ui| {
-            if ui.radio(self.diary_tab == DiaryTab::InProgress, "En curso").clicked() { self.diary_tab = DiaryTab::InProgress; }
-            if ui.radio(self.diary_tab == DiaryTab::Completed, "Completadas").clicked() { self.diary_tab = DiaryTab::Completed; }
-            if ui.radio(self.diary_tab == DiaryTab::Saved, "Guardadas").clicked() { self.diary_tab = DiaryTab::Saved; }
+            ui.selectable_value(&mut self.diary_tab, DiaryTab::InProgress, "En curso");
+            ui.selectable_value(&mut self.diary_tab, DiaryTab::Completed, "Completadas");
+            ui.selectable_value(&mut self.diary_tab, DiaryTab::Saved, "Guardadas");
         });
         ui.add_space(15.0);
 
@@ -602,9 +592,9 @@ impl AvoraApp {
                 ui.label("No hay experiencias en esta sección.");
             } else {
                 for exp in list {
-                    let frame = egui::Frame::none()
+                    let frame = egui::Frame::new()
                         .fill(egui::Color32::from_rgb(21, 29, 48))
-                        .rounding(12.0)
+                        .rounding(egui::Rounding::same(12.0))
                         .inner_margin(12.0);
 
                     frame.show(ui, |ui| {
@@ -627,9 +617,9 @@ impl AvoraApp {
         ui.heading("Perfil");
         ui.add_space(15.0);
 
-        let frame = egui::Frame::none()
+        let frame = egui::Frame::new()
             .fill(egui::Color32::from_rgb(21, 29, 48))
-            .rounding(16.0)
+            .rounding(egui::Rounding::same(16.0))
             .inner_margin(16.0);
 
         frame.show(ui, |ui| {
@@ -651,7 +641,7 @@ impl AvoraApp {
     fn bottom_bar_ui(&mut self, ui: &mut egui::Ui) {
         let screen = self.screen;
         ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
-            let frame = egui::Frame::none()
+            let frame = egui::Frame::new()
                 .fill(egui::Color32::from_rgb(17, 24, 39))
                 .stroke(egui::Stroke::new(1.0, egui::Color32::from_rgba_unmultiplied(255, 255, 255, 20)))
                 .rounding(egui::Rounding { nw: 16.0, ne: 16.0, sw: 0.0, se: 0.0 })
