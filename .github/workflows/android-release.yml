@@ -76,4 +76,4 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --title "AVORA $GITHUB_REF_NAME" \
             --prerelease \
-            --notes "APK ARM64 de prueba para Android (fase 2: interfaz y navegación). Esta build mantiene una clave de firma persistente para permitir futuras actualizaciones. Si actualizas desde una versión anterior a alpha.5, desinstálala una última vez. No usar en producción."
+            --notes "APK ARM64 de prueba para Android (fase 2: interfaz Liquid Glass, navegación completa y datos de prueba). Esta build mantiene una clave de firma persistente para permitir futuras actualizaciones. Si actualizas desde una versión anterior a alpha.5, desinstálala una última vez. No usar en producción."
