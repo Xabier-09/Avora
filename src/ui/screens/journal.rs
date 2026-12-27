@@ -5,10 +5,10 @@ use crate::app::navigation::MainTab;
 use crate::domain::experience::{ExperienceStatus, JournalTab};
 use crate::ui::components::experience_card::journal_experience_row;
 use crate::ui::components::feedback::empty_state;
-use crate::ui::theme::{colors, dimens, safe_top_inset, IconKind};
+use crate::ui::theme::{colors, dimens, IconKind};
 
 pub fn render(ui: &mut Ui, state: &AppState, events: &mut Vec<AppEvent>) {
-    ui.add_space(safe_top_inset() + 8.0);
+    ui.add_space(8.0);
 
     ui.label(
         egui::RichText::new("Diario")
@@ -75,10 +75,14 @@ pub fn render(ui: &mut Ui, state: &AppState, events: &mut Vec<AppEvent>) {
 
     ui.add_space(14.0);
 
+    let viewport_w = ui.available_width().max(120.0);
     egui::ScrollArea::vertical()
         .id_salt(("journal_scroll", state.journal_tab as u8))
+        .auto_shrink([false, false])
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
         .show(ui, |ui| {
-            ui.set_width(ui.available_width());
+            ui.set_min_width(viewport_w);
+            ui.set_max_width(viewport_w);
             let items = state.repo.journal_items(state.journal_tab);
 
             if items.is_empty() {

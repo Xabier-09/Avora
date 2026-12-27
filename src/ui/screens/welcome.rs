@@ -3,16 +3,20 @@ use eframe::egui::{self, Sense, Ui, Vec2};
 use crate::app::app_state::{AppEvent, AppState};
 use crate::ui::components::buttons::primary_button;
 use crate::ui::theme::{
-    card_frame, colors, dimens, paint_brand_mark, safe_bottom_inset, safe_top_inset, IconKind,
+    colors, dimens, paint_brand_mark, safe_bottom_inset, show_card, IconKind,
 };
 
 pub fn render(ui: &mut Ui, state: &AppState, events: &mut Vec<AppEvent>) {
     let available_h = ui.available_height();
+    let viewport_w = ui.available_width().max(120.0);
     egui::ScrollArea::vertical()
         .id_salt("welcome_scroll")
+        .auto_shrink([false, false])
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
         .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            let top_pad = safe_top_inset() + (available_h * 0.10).clamp(24.0, 84.0);
+            ui.set_min_width(viewport_w);
+            ui.set_max_width(viewport_w);
+            let top_pad = (available_h * 0.10).clamp(24.0, 84.0);
             ui.add_space(top_pad);
 
             ui.vertical_centered(|ui| {
@@ -39,14 +43,16 @@ pub fn render(ui: &mut Ui, state: &AppState, events: &mut Vec<AppEvent>) {
                     Vec2::new(card_w, 0.0),
                     egui::Layout::top_down(egui::Align::Center),
                     |ui| {
-                        card_frame(dimens::CARD_RADIUS_HERO, 20).show(ui, |ui| {
-                            ui.set_width(ui.available_width());
-                            ui.label(
-                                egui::RichText::new(
-                                    "Descubre actividades, microaventuras y planes nuevos adaptados a tu ritmo. Puedes explorar todo el prototipo sin crear una cuenta.",
+                        show_card(ui, dimens::CARD_RADIUS_HERO, 20, |ui| {
+                            ui.add(
+                                egui::Label::new(
+                                    egui::RichText::new(
+                                        "Descubre actividades, microaventuras y planes nuevos adaptados a tu ritmo. Puedes explorar todo el prototipo sin crear una cuenta.",
+                                    )
+                                    .size(15.0)
+                                    .color(colors::TEXT_SECONDARY),
                                 )
-                                .size(15.0)
-                                .color(colors::TEXT_SECONDARY),
+                                .wrap(),
                             );
                         });
                     },

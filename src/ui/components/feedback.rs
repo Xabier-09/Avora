@@ -1,7 +1,7 @@
 use eframe::egui::{self, Color32, CornerRadius, Frame, Margin, Pos2, Sense, Stroke, Ui, Vec2};
 
 use crate::ui::components::buttons::{icon_button, secondary_button};
-use crate::ui::theme::{card_frame, colors, dimens, paint_icon, IconKind};
+use crate::ui::theme::{colors, dimens, paint_icon, show_card, IconKind};
 
 /// Campo de búsqueda estilizado con foco claro y botón de borrado accesible (>= 48 dp).
 pub fn search_field(ui: &mut Ui, query: &mut String, hint: &'static str) -> bool {
@@ -48,8 +48,7 @@ pub fn empty_state(
     action_label: &str,
 ) -> bool {
     let mut clicked = false;
-    card_frame(dimens::CARD_RADIUS_SECONDARY, 24).show(ui, |ui| {
-        ui.set_width(ui.available_width());
+    show_card(ui, dimens::CARD_RADIUS_SECONDARY, 24, |ui| {
         ui.vertical_centered(|ui| {
             let (rect, _) = ui.allocate_exact_size(Vec2::splat(52.0), Sense::hover());
             ui.painter().circle_filled(
@@ -60,17 +59,23 @@ pub fn empty_state(
             paint_icon(ui.painter(), rect.center(), 24.0, icon, colors::PRIMARY);
 
             ui.add_space(12.0);
-            ui.label(
-                egui::RichText::new(title)
-                    .size(17.0)
-                    .strong()
-                    .color(colors::TEXT_PRIMARY),
+            ui.add(
+                egui::Label::new(
+                    egui::RichText::new(title)
+                        .size(17.0)
+                        .strong()
+                        .color(colors::TEXT_PRIMARY),
+                )
+                .wrap(),
             );
             ui.add_space(6.0);
-            ui.label(
-                egui::RichText::new(description)
-                    .size(13.5)
-                    .color(colors::TEXT_SECONDARY),
+            ui.add(
+                egui::Label::new(
+                    egui::RichText::new(description)
+                        .size(13.5)
+                        .color(colors::TEXT_SECONDARY),
+                )
+                .wrap(),
             );
             ui.add_space(16.0);
             if secondary_button(ui, action_label, None, 200.0, false, true).clicked() {

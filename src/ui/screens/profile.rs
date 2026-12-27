@@ -4,7 +4,7 @@ use crate::app::app_state::{AppEvent, AppState};
 use crate::ui::components::buttons::secondary_button;
 use crate::ui::components::feedback::progress_bar;
 use crate::ui::theme::{
-    card_frame, colors, dimens, paint_icon, safe_top_inset, IconKind,
+    colors, dimens, paint_icon, show_card, IconKind,
 };
 
 pub fn render(ui: &mut Ui, state: &AppState, events: &mut Vec<AppEvent>) {
@@ -13,11 +13,15 @@ pub fn render(ui: &mut Ui, state: &AppState, events: &mut Vec<AppEvent>) {
     let points = state.repo.total_points();
     let (level, level_title) = state.level_and_title();
 
+    let viewport_w = ui.available_width().max(120.0);
     egui::ScrollArea::vertical()
         .id_salt("profile_scroll")
+        .auto_shrink([false, false])
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
         .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.add_space(safe_top_inset() + 8.0);
+            ui.set_min_width(viewport_w);
+            ui.set_max_width(viewport_w);
+            ui.add_space(8.0);
 
             ui.label(
                 egui::RichText::new("Perfil")
@@ -28,8 +32,7 @@ pub fn render(ui: &mut Ui, state: &AppState, events: &mut Vec<AppEvent>) {
             ui.add_space(14.0);
 
             // Cabecera de usuario invitado.
-            card_frame(dimens::CARD_RADIUS_HERO, 18).show(ui, |ui| {
-                ui.set_width(ui.available_width());
+            show_card(ui, dimens::CARD_RADIUS_HERO, 18, |ui| {
                 ui.horizontal(|ui| {
                     let (avatar_r, _) = ui.allocate_exact_size(Vec2::splat(56.0), Sense::hover());
                     ui.painter().circle_filled(avatar_r.center(), 28.0, colors::PRIMARY_SOFT);
@@ -102,8 +105,7 @@ pub fn render(ui: &mut Ui, state: &AppState, events: &mut Vec<AppEvent>) {
             ui.add_space(14.0);
 
             // Preferencias.
-            card_frame(dimens::CARD_RADIUS_SECONDARY, 16).show(ui, |ui| {
-                ui.set_width(ui.available_width());
+            show_card(ui, dimens::CARD_RADIUS_SECONDARY, 16, |ui| {
                 ui.label(
                     egui::RichText::new("Preferencias")
                         .size(16.0)
@@ -145,8 +147,7 @@ pub fn render(ui: &mut Ui, state: &AppState, events: &mut Vec<AppEvent>) {
             ui.add_space(14.0);
 
             // Configuración visual básica (permite reducir transparencias si dificulta la lectura).
-            card_frame(dimens::CARD_RADIUS_SECONDARY, 16).show(ui, |ui| {
-                ui.set_width(ui.available_width());
+            show_card(ui, dimens::CARD_RADIUS_SECONDARY, 16, |ui| {
                 ui.label(
                     egui::RichText::new("Apariencia y legibilidad")
                         .size(16.0)
@@ -183,28 +184,38 @@ pub fn render(ui: &mut Ui, state: &AppState, events: &mut Vec<AppEvent>) {
             ui.add_space(14.0);
 
             // Espacio reservado honesto para la futura conexión con Google (sin fingir sesión real).
-            card_frame(dimens::CARD_RADIUS_SECONDARY, 16).show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                ui.horizontal(|ui| {
+            show_card(ui, dimens::CARD_RADIUS_SECONDARY, 16, |ui| {
+                let inner_w = ui.available_width();
+                ui.horizontal_top(|ui| {
                     let (r, _) = ui.allocate_exact_size(Vec2::splat(36.0), Sense::hover());
                     ui.painter().circle_filled(r.center(), 18.0, colors::SURFACE_ELEVATED);
                     paint_icon(ui.painter(), r.center(), 18.0, IconKind::Shield, colors::TEXT_SECONDARY);
                     ui.add_space(6.0);
-                    ui.vertical(|ui| {
-                        ui.label(
-                            egui::RichText::new("Cuenta con Google (próxima fase)")
-                                .size(14.5)
-                                .strong()
-                                .color(colors::TEXT_PRIMARY),
-                        );
-                        ui.label(
-                            egui::RichText::new(
-                                "La sincronización con Supabase y el inicio de sesión opcional todavía no están activos en este prototipo.",
-                            )
-                            .size(12.5)
-                            .color(colors::TEXT_SECONDARY),
-                        );
-                    });
+                    ui.allocate_ui_with_layout(
+                        Vec2::new((inner_w - 50.0).max(100.0), 0.0),
+                        egui::Layout::top_down(egui::Align::Min),
+                        |ui| {
+                            ui.add(
+                                egui::Label::new(
+                                    egui::RichText::new("Cuenta con Google (próxima fase)")
+                                        .size(14.5)
+                                        .strong()
+                                        .color(colors::TEXT_PRIMARY),
+                                )
+                                .wrap(),
+                            );
+                            ui.add(
+                                egui::Label::new(
+                                    egui::RichText::new(
+                                        "La sincronización con Supabase y el inicio de sesión opcional todavía no están activos en este prototipo.",
+                                    )
+                                    .size(12.5)
+                                    .color(colors::TEXT_SECONDARY),
+                                )
+                                .wrap(),
+                            );
+                        },
+                    );
                 });
             });
 
@@ -217,13 +228,15 @@ fn stat_card(ui: &mut Ui, width: f32, value: &str, label: &str, accent: Color32)
         Vec2::new(width, 84.0),
         egui::Layout::top_down(egui::Align::Min),
         |ui| {
-            card_frame(dimens::CARD_RADIUS_SECONDARY, 14).show(ui, |ui| {
-                ui.set_width(ui.available_width());
+            show_card(ui, dimens::CARD_RADIUS_SECONDARY, 14, |ui| {
                 ui.label(egui::RichText::new(value).size(24.0).strong().color(accent));
-                ui.label(
-                    egui::RichText::new(label)
-                        .size(12.0)
-                        .color(colors::TEXT_SECONDARY),
+                ui.add(
+                    egui::Label::new(
+                        egui::RichText::new(label)
+                            .size(12.0)
+                            .color(colors::TEXT_SECONDARY),
+                    )
+                    .wrap(),
                 );
             });
         },

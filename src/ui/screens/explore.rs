@@ -7,10 +7,10 @@ use crate::ui::components::buttons::{primary_button, secondary_button};
 use crate::ui::components::category_chip::category_chip;
 use crate::ui::components::experience_card::experience_list_card;
 use crate::ui::components::feedback::{empty_state, search_field};
-use crate::ui::theme::{colors, dimens, safe_top_inset, IconKind};
+use crate::ui::theme::{colors, dimens, IconKind};
 
 pub fn render(ui: &mut Ui, state: &mut AppState, events: &mut Vec<AppEvent>) {
-    ui.add_space(safe_top_inset() + 8.0);
+    ui.add_space(8.0);
 
     // Título y botón de filtros.
     let active_filters = state.explore_filters.active_sheet_filter_count();
@@ -57,6 +57,7 @@ pub fn render(ui: &mut Ui, state: &mut AppState, events: &mut Vec<AppEvent>) {
     // Fila desplazable de categorías.
     egui::ScrollArea::horizontal()
         .id_salt("explore_categories_row")
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
         .show(ui, |ui| {
             ui.horizontal(|ui| {
                 let all_selected = state.explore_filters.category.is_none();
@@ -75,10 +76,14 @@ pub fn render(ui: &mut Ui, state: &mut AppState, events: &mut Vec<AppEvent>) {
     ui.add_space(10.0);
 
     // Lista de experiencias filtradas.
+    let viewport_w = ui.available_width().max(120.0);
     egui::ScrollArea::vertical()
         .id_salt("explore_results_scroll")
+        .auto_shrink([false, false])
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
         .show(ui, |ui| {
-            ui.set_width(ui.available_width());
+            ui.set_min_width(viewport_w);
+            ui.set_max_width(viewport_w);
 
             if let Some(err) = state.repo.last_error() {
                 if empty_state(

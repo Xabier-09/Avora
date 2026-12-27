@@ -6,7 +6,7 @@ use crate::ui::components::buttons::{ghost_button, primary_button};
 use crate::ui::components::category_chip::category_chip;
 use crate::ui::components::experience_card::{experience_list_card, hero_experience_card};
 use crate::ui::theme::{
-    card_frame, colors, dimens, paint_icon, safe_top_inset, IconKind,
+    colors, dimens, paint_icon, show_card, IconKind,
 };
 
 pub fn render(ui: &mut Ui, state: &AppState, now: f64, events: &mut Vec<AppEvent>) {
@@ -18,11 +18,15 @@ pub fn render(ui: &mut Ui, state: &AppState, now: f64, events: &mut Vec<AppEvent
         1.0
     };
 
+    let viewport_w = ui.available_width().max(120.0);
     egui::ScrollArea::vertical()
         .id_salt("home_scroll")
+        .auto_shrink([false, false])
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
         .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.add_space(safe_top_inset() + 8.0);
+            ui.set_min_width(viewport_w);
+            ui.set_max_width(viewport_w);
+            ui.add_space(8.0);
 
             // 1. Encabezado corto con saludo y frase de AVORA.
             ui.horizontal(|ui| {
@@ -135,9 +139,8 @@ pub fn render(ui: &mut Ui, state: &AppState, now: f64, events: &mut Vec<AppEvent
 
             // 5. Acceso a microaventuras.
             let micro_count = state.repo.microadventures().len();
-            let micro_resp = card_frame(dimens::CARD_RADIUS_SECONDARY, 16)
-                .show(ui, |ui| {
-                    ui.set_width(ui.available_width());
+            let micro_resp = show_card(ui, dimens::CARD_RADIUS_SECONDARY, 16, |ui| {
+                    let inner_w = ui.available_width();
                     ui.horizontal(|ui| {
                         let (icon_rect, _) = ui.allocate_exact_size(Vec2::splat(44.0), Sense::hover());
                         ui.painter().circle_filled(
@@ -152,21 +155,28 @@ pub fn render(ui: &mut Ui, state: &AppState, now: f64, events: &mut Vec<AppEvent
                         );
                         paint_icon(ui.painter(), icon_rect.center(), 20.0, IconKind::Clock, colors::ACCENT);
                         ui.add_space(8.0);
-                        ui.vertical(|ui| {
-                            ui.label(
-                                egui::RichText::new("Microaventuras")
-                                    .size(16.0)
-                                    .strong()
-                                    .color(colors::TEXT_PRIMARY),
-                            );
-                            ui.label(
-                                egui::RichText::new(format!(
-                                    "{micro_count} planes breves de 5 a 20 minutos"
-                                ))
-                                .size(13.0)
-                                .color(colors::TEXT_SECONDARY),
-                            );
-                        });
+                        ui.allocate_ui_with_layout(
+                            Vec2::new((inner_w - 88.0).max(100.0), 0.0),
+                            egui::Layout::top_down(egui::Align::Min),
+                            |ui| {
+                                ui.label(
+                                    egui::RichText::new("Microaventuras")
+                                        .size(16.0)
+                                        .strong()
+                                        .color(colors::TEXT_PRIMARY),
+                                );
+                                ui.add(
+                                    egui::Label::new(
+                                        egui::RichText::new(format!(
+                                            "{micro_count} planes breves de 5 a 20 minutos"
+                                        ))
+                                        .size(13.0)
+                                        .color(colors::TEXT_SECONDARY),
+                                    )
+                                    .wrap(),
+                                );
+                            },
+                        );
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             let (r, _) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::hover());
                             paint_icon(ui.painter(), r.center(), 16.0, IconKind::ChevronRight, colors::PRIMARY);

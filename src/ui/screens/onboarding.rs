@@ -8,11 +8,11 @@ use crate::ui::components::buttons::{ghost_button, primary_button, secondary_but
 use crate::ui::components::category_chip::category_chip;
 use crate::ui::components::feedback::progress_bar;
 use crate::ui::theme::{
-    card_frame, colors, dimens, paint_icon, safe_bottom_inset, safe_top_inset, IconKind,
+    colors, dimens, paint_icon, safe_bottom_inset, show_card, IconKind,
 };
 
 pub fn render(ui: &mut Ui, state: &AppState, step: u8, events: &mut Vec<AppEvent>) {
-    ui.add_space(safe_top_inset() + 8.0);
+    ui.add_space(6.0);
 
     // Cabecera con indicador de progreso y acción "Saltar".
     ui.horizontal(|ui| {
@@ -31,10 +31,14 @@ pub fn render(ui: &mut Ui, state: &AppState, step: u8, events: &mut Vec<AppEvent
     progress_bar(ui, if step <= 1 { 0.5 } else { 1.0 }, 5.0);
     ui.add_space(16.0);
 
+    let viewport_w = ui.available_width().max(120.0);
     egui::ScrollArea::vertical()
         .id_salt(("onboarding_scroll", step))
+        .auto_shrink([false, false])
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
         .show(ui, |ui| {
-            ui.set_width(ui.available_width());
+            ui.set_min_width(viewport_w);
+            ui.set_max_width(viewport_w);
             if step <= 1 {
                 render_step_1(ui, state, events);
             } else {
@@ -168,8 +172,7 @@ fn render_step_2(ui: &mut Ui, state: &AppState, events: &mut Vec<AppEvent>) {
     ui.add_space(18.0);
 
     // Tiempo disponible.
-    card_frame(dimens::CARD_RADIUS_SECONDARY, 16).show(ui, |ui| {
-        ui.set_width(ui.available_width());
+    show_card(ui, dimens::CARD_RADIUS_SECONDARY, 16, |ui| {
         ui.label(
             egui::RichText::new("Tiempo disponible aproximado")
                 .size(15.0)
@@ -192,8 +195,7 @@ fn render_step_2(ui: &mut Ui, state: &AppState, events: &mut Vec<AppEvent>) {
     ui.add_space(12.0);
 
     // Presupuesto.
-    card_frame(dimens::CARD_RADIUS_SECONDARY, 16).show(ui, |ui| {
-        ui.set_width(ui.available_width());
+    show_card(ui, dimens::CARD_RADIUS_SECONDARY, 16, |ui| {
         ui.label(
             egui::RichText::new("Presupuesto aproximado")
                 .size(15.0)
@@ -216,8 +218,7 @@ fn render_step_2(ui: &mut Ui, state: &AppState, events: &mut Vec<AppEvent>) {
     ui.add_space(12.0);
 
     // Lugar preferido.
-    card_frame(dimens::CARD_RADIUS_SECONDARY, 16).show(ui, |ui| {
-        ui.set_width(ui.available_width());
+    show_card(ui, dimens::CARD_RADIUS_SECONDARY, 16, |ui| {
         ui.label(
             egui::RichText::new("¿Dónde te apetece más?")
                 .size(15.0)
@@ -237,8 +238,7 @@ fn render_step_2(ui: &mut Ui, state: &AppState, events: &mut Vec<AppEvent>) {
     ui.add_space(12.0);
 
     // Individual o compartida.
-    card_frame(dimens::CARD_RADIUS_SECONDARY, 16).show(ui, |ui| {
-        ui.set_width(ui.available_width());
+    show_card(ui, dimens::CARD_RADIUS_SECONDARY, 16, |ui| {
         ui.label(
             egui::RichText::new("¿Solo o en compañía?")
                 .size(15.0)

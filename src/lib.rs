@@ -133,6 +133,12 @@ impl eframe::App for AvoraApp {
                 let full_rect = ui.ctx().content_rect();
                 theme::paint_ambient_background(ui.painter(), full_rect, &self.state.visual);
 
+                // Zona segura superior fija FUERA del ScrollArea para que ningún contenido
+                // se dibuje debajo de la barra de estado de Android al hacer scroll.
+                ui.add_space(theme::safe_top_inset());
+
+                let content_w = ui.available_width().max(120.0);
+                ui.set_max_width(content_w);
                 ui.set_opacity(screen_opacity);
                 match current_route {
                     Route::Welcome => screens::welcome::render(ui, &self.state, &mut events),

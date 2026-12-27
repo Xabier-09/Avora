@@ -44,9 +44,9 @@ pub mod dimens {
     pub const SHEET_RADIUS: u8 = 26;
     pub const PILL_RADIUS: u8 = 24;
     pub const BOTTOM_BAR_HEIGHT: f32 = 68.0;
-    pub const BOTTOM_BAR_SAFE_BOTTOM: f32 = 16.0;
-    pub const BOTTOM_SCROLL_CLEARANCE: f32 = 112.0;
-    pub const SAFE_TOP_ANDROID: f32 = 28.0;
+    pub const BOTTOM_BAR_SAFE_BOTTOM: f32 = 22.0;
+    pub const BOTTOM_SCROLL_CLEARANCE: f32 = 120.0;
+    pub const SAFE_TOP_ANDROID: f32 = 40.0;
     pub const SAFE_TOP_DESKTOP: f32 = 14.0;
 }
 
@@ -62,8 +62,25 @@ pub fn safe_bottom_inset() -> f32 {
     if cfg!(target_os = "android") {
         dimens::BOTTOM_BAR_SAFE_BOTTOM
     } else {
-        12.0
+        14.0
     }
+}
+
+/// Dibuja una tarjeta con ancho estrictamente acotado al espacio disponible,
+/// evitando que un texto largo expanda la tarjeta más allá del borde de pantalla.
+pub fn show_card<R>(
+    ui: &mut egui::Ui,
+    radius: u8,
+    padding: i8,
+    add_contents: impl FnOnce(&mut egui::Ui) -> R,
+) -> egui::InnerResponse<R> {
+    let outer_w = ui.available_width().max(100.0);
+    let inner_w = (outer_w - (padding as f32) * 2.0 - 2.0).max(80.0);
+    card_frame(radius, padding).show(ui, |ui| {
+        ui.set_min_width(inner_w);
+        ui.set_max_width(inner_w);
+        add_contents(ui)
+    })
 }
 
 pub fn glass_fill(visual: &VisualSettings, strong: bool) -> Color32 {

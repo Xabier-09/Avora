@@ -5,7 +5,7 @@ use eframe::egui::{
 use crate::domain::experience::{Experience, ExperienceKind, ExperienceStatus, UserExperienceState};
 use crate::ui::components::category_chip::metadata_chip;
 use crate::ui::theme::{
-    card_frame, colors, dimens, paint_cover_artwork, paint_icon, IconKind,
+    colors, dimens, paint_cover_artwork, paint_icon, show_card, IconKind,
 };
 
 /// Tarjeta principal destacada de Inicio (con portada visual y acción clara).
@@ -16,8 +16,7 @@ pub fn hero_experience_card(
     state: Option<&UserExperienceState>,
 ) -> bool {
     let mut open = false;
-    card_frame(dimens::CARD_RADIUS_HERO, 14).show(ui, |ui| {
-        ui.set_width(ui.available_width());
+    show_card(ui, dimens::CARD_RADIUS_HERO, 14, |ui| {
 
         let cover_w = ui.available_width();
         let cover_h = 158.0;
@@ -113,9 +112,8 @@ pub fn experience_list_card(
     state: Option<&UserExperienceState>,
 ) -> bool {
     let mut clicked = false;
-    let resp = card_frame(dimens::CARD_RADIUS_SECONDARY, 12)
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
+    let resp = show_card(ui, dimens::CARD_RADIUS_SECONDARY, 12, |ui| {
+            let inner_w = ui.available_width();
             let inner_resp = ui.horizontal_top(|ui| {
                 let thumb_size = Vec2::new(72.0, 72.0);
                 let (thumb_rect, _) = ui.allocate_exact_size(thumb_size, Sense::hover());
@@ -133,47 +131,58 @@ pub fn experience_list_card(
                 );
 
                 ui.add_space(6.0);
-                ui.vertical(|ui| {
-                    ui.horizontal(|ui| {
-                        ui.label(
-                            egui::RichText::new(exp.category.short_label())
-                                .size(11.5)
-                                .color(colors::ACCENT),
-                        );
-                        if let Some(st) = state {
-                            if st.status == ExperienceStatus::Completed {
-                                ui.label(
-                                    egui::RichText::new("· Completada")
-                                        .size(11.5)
-                                        .color(colors::SUCCESS),
-                                );
-                            } else if st.status == ExperienceStatus::InProgress {
-                                ui.label(
-                                    egui::RichText::new("· En curso")
-                                        .size(11.5)
-                                        .color(colors::PRIMARY),
-                                );
-                            } else if st.saved {
-                                ui.label(
-                                    egui::RichText::new("· Guardada")
-                                        .size(11.5)
-                                        .color(colors::TEXT_SECONDARY),
-                                );
+                let text_w = (inner_w - 88.0).max(100.0);
+                ui.allocate_ui_with_layout(
+                    Vec2::new(text_w, 0.0),
+                    egui::Layout::top_down(egui::Align::Min),
+                    |ui| {
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(
+                                egui::RichText::new(exp.category.short_label())
+                                    .size(11.5)
+                                    .color(colors::ACCENT),
+                            );
+                            if let Some(st) = state {
+                                if st.status == ExperienceStatus::Completed {
+                                    ui.label(
+                                        egui::RichText::new("· Completada")
+                                            .size(11.5)
+                                            .color(colors::SUCCESS),
+                                    );
+                                } else if st.status == ExperienceStatus::InProgress {
+                                    ui.label(
+                                        egui::RichText::new("· En curso")
+                                            .size(11.5)
+                                            .color(colors::PRIMARY),
+                                    );
+                                } else if st.saved {
+                                    ui.label(
+                                        egui::RichText::new("· Guardada")
+                                            .size(11.5)
+                                            .color(colors::TEXT_SECONDARY),
+                                    );
+                                }
                             }
-                        }
-                    });
-                    ui.label(
-                        egui::RichText::new(&exp.title)
-                            .size(15.5)
-                            .strong()
-                            .color(colors::TEXT_PRIMARY),
-                    );
-                    ui.label(
-                        egui::RichText::new(&exp.short_description)
-                            .size(12.5)
-                            .color(colors::TEXT_SECONDARY),
-                    );
-                });
+                        });
+                        ui.add(
+                            egui::Label::new(
+                                egui::RichText::new(&exp.title)
+                                    .size(15.5)
+                                    .strong()
+                                    .color(colors::TEXT_PRIMARY),
+                            )
+                            .wrap(),
+                        );
+                        ui.add(
+                            egui::Label::new(
+                                egui::RichText::new(&exp.short_description)
+                                    .size(12.5)
+                                    .color(colors::TEXT_SECONDARY),
+                            )
+                            .wrap(),
+                        );
+                    },
+                );
             });
 
             ui.add_space(8.0);
@@ -205,9 +214,8 @@ pub fn journal_experience_row(
     state: &UserExperienceState,
 ) -> bool {
     let mut clicked = false;
-    let resp = card_frame(dimens::CARD_RADIUS_SECONDARY, 12)
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
+    let resp = show_card(ui, dimens::CARD_RADIUS_SECONDARY, 12, |ui| {
+            let inner_w = ui.available_width();
             ui.horizontal(|ui| {
                 let (thumb_rect, _) = ui.allocate_exact_size(Vec2::new(56.0, 56.0), Sense::hover());
                 paint_cover_artwork(ui.painter(), thumb_rect, exp.cover, 12);
@@ -224,42 +232,52 @@ pub fn journal_experience_row(
                 );
 
                 ui.add_space(6.0);
-                ui.vertical(|ui| {
-                    ui.label(
-                        egui::RichText::new(&exp.title)
-                            .size(15.0)
-                            .strong()
-                            .color(colors::TEXT_PRIMARY),
-                    );
-                    ui.label(
-                        egui::RichText::new(exp.category.label())
-                            .size(12.0)
-                            .color(colors::TEXT_SECONDARY),
-                    );
-                    ui.horizontal(|ui| {
-                        let status_text = state
-                            .last_updated_label
-                            .as_deref()
-                            .unwrap_or(match state.status {
-                                ExperienceStatus::Completed => "Completada",
-                                ExperienceStatus::InProgress => "En curso",
-                                ExperienceStatus::Available => "Guardada",
-                            });
-                        let status_color = match state.status {
-                            ExperienceStatus::Completed => colors::SUCCESS,
-                            ExperienceStatus::InProgress => colors::PRIMARY,
-                            ExperienceStatus::Available => colors::ACCENT,
-                        };
-                        ui.label(egui::RichText::new(status_text).size(11.5).color(status_color));
-                        if let Some(rating) = state.rating {
-                            ui.label(
-                                egui::RichText::new(format!("· {rating}/5"))
-                                    .size(11.5)
-                                    .color(colors::WARNING),
-                            );
-                        }
-                    });
-                });
+                ui.allocate_ui_with_layout(
+                    Vec2::new((inner_w - 94.0).max(90.0), 0.0),
+                    egui::Layout::top_down(egui::Align::Min),
+                    |ui| {
+                        ui.add(
+                            egui::Label::new(
+                                egui::RichText::new(&exp.title)
+                                    .size(15.0)
+                                    .strong()
+                                    .color(colors::TEXT_PRIMARY),
+                            )
+                            .wrap(),
+                        );
+                        ui.add(
+                            egui::Label::new(
+                                egui::RichText::new(exp.category.label())
+                                    .size(12.0)
+                                    .color(colors::TEXT_SECONDARY),
+                            )
+                            .wrap(),
+                        );
+                        ui.horizontal_wrapped(|ui| {
+                            let status_text = state
+                                .last_updated_label
+                                .as_deref()
+                                .unwrap_or(match state.status {
+                                    ExperienceStatus::Completed => "Completada",
+                                    ExperienceStatus::InProgress => "En curso",
+                                    ExperienceStatus::Available => "Guardada",
+                                });
+                            let status_color = match state.status {
+                                ExperienceStatus::Completed => colors::SUCCESS,
+                                ExperienceStatus::InProgress => colors::PRIMARY,
+                                ExperienceStatus::Available => colors::ACCENT,
+                            };
+                            ui.label(egui::RichText::new(status_text).size(11.5).color(status_color));
+                            if let Some(rating) = state.rating {
+                                ui.label(
+                                    egui::RichText::new(format!("· {rating}/5"))
+                                        .size(11.5)
+                                        .color(colors::WARNING),
+                                );
+                            }
+                        });
+                    },
+                );
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let (icon_rect, _) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::hover());

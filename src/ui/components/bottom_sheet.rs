@@ -69,6 +69,7 @@ pub fn show_bottom_sheet(
 
                 egui::ScrollArea::vertical()
                     .id_salt((id_salt, "scroll"))
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
                     .max_height((max_h - 90.0).max(160.0))
                     .show(ui, |ui| {
                         add_contents(ui);

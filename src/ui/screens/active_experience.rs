@@ -6,12 +6,12 @@ use crate::ui::components::buttons::{icon_button, primary_button, secondary_butt
 use crate::ui::components::category_chip::metadata_chip;
 use crate::ui::components::feedback::{empty_state, progress_bar};
 use crate::ui::theme::{
-    card_frame, colors, dimens, paint_icon, safe_bottom_inset, safe_top_inset, IconKind,
+    colors, dimens, paint_icon, safe_bottom_inset, show_card, IconKind,
 };
 
 pub fn render(ui: &mut Ui, state: &AppState, experience_id: &str, events: &mut Vec<AppEvent>) {
     let Some(exp) = state.repo.get_by_id(experience_id) else {
-        ui.add_space(safe_top_inset() + 24.0);
+        ui.add_space(24.0);
         if empty_state(
             ui,
             IconKind::Explore,
@@ -35,11 +35,15 @@ pub fn render(ui: &mut Ui, state: &AppState, experience_id: &str, events: &mut V
         done_count as f32 / exp.steps.len() as f32
     };
 
+    let viewport_w = ui.available_width().max(120.0);
     egui::ScrollArea::vertical()
         .id_salt(("active_scroll", exp.id.as_str()))
+        .auto_shrink([false, false])
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
         .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.add_space(safe_top_inset() + 8.0);
+            ui.set_min_width(viewport_w);
+            ui.set_max_width(viewport_w);
+            ui.add_space(8.0);
 
             ui.horizontal(|ui| {
                 if icon_button(ui, IconKind::Back, "Volver", false, colors::TEXT_PRIMARY).clicked() {
@@ -68,8 +72,7 @@ pub fn render(ui: &mut Ui, state: &AppState, experience_id: &str, events: &mut V
             });
             ui.add_space(12.0);
 
-            card_frame(dimens::CARD_RADIUS_SECONDARY, 16).show(ui, |ui| {
-                ui.set_width(ui.available_width());
+            show_card(ui, dimens::CARD_RADIUS_SECONDARY, 16, |ui| {
                 ui.label(
                     egui::RichText::new("Objetivo")
                         .size(14.0)
@@ -77,10 +80,13 @@ pub fn render(ui: &mut Ui, state: &AppState, experience_id: &str, events: &mut V
                         .color(colors::ACCENT),
                 );
                 ui.add_space(4.0);
-                ui.label(
-                    egui::RichText::new(&exp.objective)
-                        .size(14.5)
-                        .color(colors::TEXT_PRIMARY),
+                ui.add(
+                    egui::Label::new(
+                        egui::RichText::new(&exp.objective)
+                            .size(14.5)
+                            .color(colors::TEXT_PRIMARY),
+                    )
+                    .wrap(),
                 );
             });
 
@@ -119,8 +125,7 @@ pub fn render(ui: &mut Ui, state: &AppState, experience_id: &str, events: &mut V
                 }
             } else {
                 // La actividad no incluye pasos: mostrar descripción y permitir finalizar sin inventar instrucciones.
-                card_frame(dimens::CARD_RADIUS_SECONDARY, 16).show(ui, |ui| {
-                    ui.set_width(ui.available_width());
+                show_card(ui, dimens::CARD_RADIUS_SECONDARY, 16, |ui| {
                     ui.label(
                         egui::RichText::new("Actividad libre")
                             .size(15.5)
@@ -128,10 +133,13 @@ pub fn render(ui: &mut Ui, state: &AppState, experience_id: &str, events: &mut V
                             .color(colors::TEXT_PRIMARY),
                     );
                     ui.add_space(6.0);
-                    ui.label(
-                        egui::RichText::new(&exp.description)
-                            .size(14.5)
-                            .color(colors::TEXT_SECONDARY),
+                    ui.add(
+                        egui::Label::new(
+                            egui::RichText::new(&exp.description)
+                                .size(14.5)
+                                .color(colors::TEXT_SECONDARY),
+                        )
+                        .wrap(),
                     );
                 });
             }
