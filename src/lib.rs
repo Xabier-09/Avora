@@ -279,7 +279,7 @@ impl AvoraApp {
             let frame = egui::Frame::new()
                 .fill(egui::Color32::from_rgb(21, 29, 48))
                 .stroke(egui::Stroke::new(1.0, egui::Color32::from_rgba_unmultiplied(255, 255, 255, 30)))
-                .corner_radius(egui::corner_radius::same(16.0))
+                .corner_radius(egui::CornerRadius::same(16))
                 .inner_margin(20.0);
 
             frame.show(ui, |ui| {
@@ -406,7 +406,7 @@ impl AvoraApp {
                 let frame = egui::Frame::new()
                     .fill(egui::Color32::from_rgb(21, 29, 48))
                     .stroke(egui::Stroke::new(1.0, egui::Color32::from_rgba_unmultiplied(255, 255, 255, 20)))
-                    .corner_radius(egui::corner_radius::same(16.0))
+                    .corner_radius(egui::CornerRadius::same(16))
                     .inner_margin(16.0);
 
                 frame.show(ui, |ui| {
@@ -441,7 +441,7 @@ impl AvoraApp {
         if self.filters_open {
             egui::Frame::new()
                 .fill(egui::Color32::from_rgb(21, 29, 48))
-                .corner_radius(egui::corner_radius::same(12.0))
+                .corner_radius(egui::CornerRadius::same(12))
                 .inner_margin(12.0)
                 .show(ui, |ui| {
                     ui.label("Filtros rápidos:");
@@ -462,7 +462,7 @@ impl AvoraApp {
                 for exp in filtered {
                     let frame = egui::Frame::new()
                         .fill(egui::Color32::from_rgb(21, 29, 48))
-                        .corner_radius(egui::corner_radius::same(12.0))
+                        .corner_radius(egui::CornerRadius::same(12))
                         .inner_margin(12.0);
 
                     frame.show(ui, |ui| {
@@ -594,7 +594,7 @@ impl AvoraApp {
                 for exp in list {
                     let frame = egui::Frame::new()
                         .fill(egui::Color32::from_rgb(21, 29, 48))
-                        .corner_radius(egui::corner_radius::same(12.0))
+                        .corner_radius(egui::CornerRadius::same(12))
                         .inner_margin(12.0);
 
                     frame.show(ui, |ui| {
@@ -619,7 +619,7 @@ impl AvoraApp {
 
         let frame = egui::Frame::new()
             .fill(egui::Color32::from_rgb(21, 29, 48))
-            .corner_radius(egui::corner_radius::same(16.0))
+            .corner_radius(egui::CornerRadius::same(16))
             .inner_margin(16.0);
 
         frame.show(ui, |ui| {
@@ -644,7 +644,7 @@ impl AvoraApp {
             let frame = egui::Frame::new()
                 .fill(egui::Color32::from_rgb(17, 24, 39))
                 .stroke(egui::Stroke::new(1.0, egui::Color32::from_rgba_unmultiplied(255, 255, 255, 20)))
-                .corner_radius(egui::corner_radius { nw: 16.0, ne: 16.0, sw: 0.0, se: 0.0 })
+                .corner_radius(egui::CornerRadius { nw: 16, ne: 16, sw: 0, se: 0 })
                 .inner_margin(10.0);
 
             frame.show(ui, |ui| {
@@ -668,4 +668,5 @@ impl AvoraApp {
         });
     }
 }
+
 
