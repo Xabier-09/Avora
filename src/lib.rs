@@ -1,7 +1,7 @@
 use eframe::egui;
 
 const APP_NAME: &str = "AVORA";
-const CALLBACK_URI: &str = "avora://auth/callback?code=phase1-test";
+const CALLBACK_URI: &str = "avora://auth/callback?code=phase2-test";
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
@@ -13,10 +13,20 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
     if let Err(error) = eframe::run_native(
         APP_NAME,
         options,
-        Box::new(move |_| Ok(Box::new(PhaseOneApp::new(deep_link)))),
+        Box::new(move |_| Ok(Box::new(AvoraApp::new(deep_link)))),
     ) {
         eprintln!("No se pudo iniciar AVORA: {error}");
     }
+}
+
+#[cfg(not(target_os = "android"))]
+fn main() -> Result<(), eframe::Error> {
+    let options = eframe::NativeOptions::default();
+    eframe::run_native(
+        APP_NAME,
+        options,
+        Box::new(|_| Ok(Box::new(AvoraApp::new(Ok(None))))),
+    )
 }
 
 #[cfg(target_os = "android")]
@@ -66,74 +76,135 @@ fn read_launch_uri(
     Ok(Some(uri))
 }
 
-struct PhaseOneApp {
-    tap_count: u32,
-    keyboard_text: String,
-    deep_link: Result<Option<String>, String>,
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Screen {
+    Welcome,
+    Home,
+    Explore,
+    Detail(usize),
+    Diary,
+    Profile,
 }
 
-impl PhaseOneApp {
-    fn new(deep_link: Result<Option<String>, String>) -> Self {
+#[derive(Clone)]
+struct Experience {
+    id: usize,
+    title: String,
+    category: String,
+    duration: String,
+    difficulty: String,
+    cost: String,
+    description: String,
+    completed: bool,
+    saved: bool,
+}
+
+struct AvoraApp {
+    screen: Screen,
+    onboarding_completed: bool,
+    experiences: Vec<Experience>,
+    user_points: u32,
+}
+
+impl AvoraApp {
+    fn new(_deep_link: Result<Option<String>, String>) -> Self {
         Self {
-            tap_count: 0,
-            keyboard_text: String::new(),
-            deep_link,
+            screen: Screen::Welcome,
+            onboarding_completed: false,
+            experiences: vec![
+                Experience { id: 0, title: "Fotografía urbana nocturna".to_string(), category: "Creatividad".to_string(), duration: "1h".to_string(), difficulty: "Media".to_string(), cost: "Gratis".to_string(), description: "Explora tu ciudad bajo las luces de neón.".to_string(), completed: false, saved: false },
+                Experience { id: 1, title: "Ramen casero exprés".to_string(), category: "Gastronomía".to_string(), duration: "30m".to_string(), difficulty: "Baja".to_string(), cost: "Bajo".to_string(), description: "Un plato delicioso y reconfortante.".to_string(), completed: false, saved: false },
+            ],
+            user_points: 0,
         }
     }
 }
 
-impl eframe::App for PhaseOneApp {
+impl eframe::App for AvoraApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        egui::Frame::default()
-            .fill(egui::Color32::from_rgb(22, 24, 31))
-            .inner_margin(24.0)
-            .show(ui, |ui| {
-                egui::ScrollArea::vertical().show(ui, |ui| {
-                    ui.add_space(24.0);
-                    ui.heading(APP_NAME);
-                    ui.label("Prueba técnica Android · egui + eframe");
-                    ui.add_space(24.0);
+        egui::CentralPanel::default().show(ui, |ui| {
+            match self.screen {
+                Screen::Welcome => self.welcome_ui(ui),
+                Screen::Home => self.home_ui(ui),
+                Screen::Explore => self.explore_ui(ui),
+                Screen::Detail(id) => self.detail_ui(ui, id),
+                Screen::Diary => self.diary_ui(ui),
+                Screen::Profile => self.profile_ui(ui),
+            }
+        });
+        
+        if self.onboarding_completed && self.screen != Screen::Welcome {
+            self.bottom_nav_ui(ui);
+        }
+    }
+}
 
-                    let button_width = ui.available_width();
-                    if ui
-                        .add_sized(
-                            [button_width, 56.0],
-                            egui::Button::new("Probar interacción táctil"),
-                        )
-                        .clicked()
-                    {
-                        self.tap_count = self.tap_count.saturating_add(1);
-                    }
-                    ui.label(format!("Toques registrados: {}", self.tap_count));
-                    ui.add_space(20.0);
+impl AvoraApp {
+    fn welcome_ui(&mut self, ui: &mut egui::Ui) {
+        ui.vertical_centered(|ui| {
+            ui.add_space(100.0);
+            ui.heading("AVORA");
+            ui.label("Haz sitio a lo inesperado.");
+            ui.add_space(50.0);
+            if ui.button("Comenzar aventura").clicked() {
+                self.onboarding_completed = true;
+                self.screen = Screen::Home;
+            }
+        });
+    }
 
-                    ui.label("Toca el campo para probar el teclado virtual:");
-                    ui.add_sized(
-                        [ui.available_width(), 48.0],
-                        egui::TextEdit::singleline(&mut self.keyboard_text)
-                            .hint_text("Escribe aquí"),
-                    );
-                    ui.add_space(20.0);
+    fn home_ui(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Inicio");
+        ui.label(format!("Puntos: {}", self.user_points));
+        if ui.button("¡Sorpréndeme!").clicked() {
+            self.screen = Screen::Detail(0);
+        }
+    }
 
-                    ui.label("Apertura del navegador:");
-                    ui.hyperlink_to("Abrir example.com", "https://example.com");
-                    ui.add_space(20.0);
+    fn explore_ui(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Explorar");
+        for exp in &self.experiences {
+            if ui.button(&exp.title).clicked() {
+                self.screen = Screen::Detail(exp.id);
+            }
+        }
+    }
 
-                    ui.label("Enlace profundo recibido:");
-                    match &self.deep_link {
-                        Ok(Some(uri)) => {
-                            ui.label(uri);
-                        }
-                        Ok(None) => {
-                            ui.label("Sin enlace profundo. Abre avora://auth/callback?code=prueba desde el navegador.");
-                        }
-                        Err(error) => {
-                            ui.colored_label(egui::Color32::LIGHT_RED, error);
-                        }
-                    }
-                    ui.add_space(12.0);
-                    ui.hyperlink_to("Abrir callback de prueba", CALLBACK_URI);
-                });
+    fn detail_ui(&mut self, ui: &mut egui::Ui, id: usize) {
+        let exp = &mut self.experiences[id];
+        ui.heading(&exp.title);
+        ui.label(&exp.description);
+        if ui.button(if exp.completed { "Completada" } else { "Marcar como completada" }).clicked() {
+            if !exp.completed {
+                exp.completed = true;
+                self.user_points += 10;
+            }
+        }
+        if ui.button("Volver").clicked() {
+            self.screen = Screen::Home;
+        }
+    }
+
+    fn diary_ui(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Diario");
+        for exp in self.experiences.iter().filter(|e| e.completed) {
+            ui.label(&exp.title);
+        }
+    }
+
+    fn profile_ui(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Perfil");
+        ui.label("Modo invitado");
+    }
+
+    fn bottom_nav_ui(&mut self, ui: &mut egui::Ui) {
+        ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
+            ui.horizontal(|ui| {
+                if ui.button("Inicio").clicked() { self.screen = Screen::Home; }
+                if ui.button("Explorar").clicked() { self.screen = Screen::Explore; }
+                if ui.button("Diario").clicked() { self.screen = Screen::Diary; }
+                if ui.button("Perfil").clicked() { self.screen = Screen::Profile; }
             });
+        });
     }
 }
